@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b46"><title>إدارة المستخدمين والصلاحيات</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
+:root{--navy:#142b46;--gold:#c8a45d;--bg:#f3f6fa;--line:#e4e9f0;--ink:#202b38;--muted:#667085;--green:#07834e;--red:#c43232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Amiri,"Traditional Arabic",serif;font-size:19px}
+header{background:linear-gradient(120deg,#10243b,#24496d);color:#fff;padding:22px 16px 25px;border-bottom:4px solid var(--gold)}
+.wrap{max-width:1050px;margin:auto;padding:0 14px}h1{font-size:30px;margin:0}header p{margin:4px 0 0;color:#d7e2ee;font-size:17px}
+main{padding:18px 0 40px}.panel,.toolbar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}.summary div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}
+.summary b{display:block;color:var(--navy);font-size:26px}.summary span{color:var(--muted);font-size:15px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}.toolbar input{flex:1;min-width:190px}
+input,select{font:inherit;border:1px solid #cfd7e2;border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink);width:100%;min-width:0}
+button{font:inherit;border:0;border-radius:9px;padding:7px 14px;cursor:pointer;background:var(--navy);color:#fff}
+button.secondary{background:#eef2f6;color:var(--navy);border:1px solid #dce3eb}button.danger{background:#fff0f0;color:#b42318;border:1px solid #f2caca}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.user-card{background:#fff;border:1px solid var(--line);border-radius:15px;margin-bottom:14px;padding:15px;box-shadow:0 4px 15px #142b4608}
+.user-top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+h2{margin:0;font-size:23px;color:var(--navy)}.user-index{font-size:14px;color:#a17a31;font-weight:bold}
+.state-badge{border-radius:30px;padding:3px 12px;font-size:15px;white-space:nowrap;font-weight:bold}
+.state-badge.open{background:#e9f8ef;color:var(--green)}.state-badge.closed{background:#fff0f0;color:var(--red)}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;padding:12px 0}
+.info-grid div{background:#f7f9fc;border:1px solid #edf0f4;border-radius:9px;padding:7px 10px;min-width:0}
+.info-grid label,.field-label{display:block;color:var(--muted);font-size:15px}.info-grid strong{display:block;overflow-wrap:anywhere}
+.edit-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.field-label{font-weight:bold;min-width:95px}select.state-select{flex:1;min-width:200px;width:auto}
+.permissions-title{display:flex;justify-content:space-between;align-items:center;font-weight:bold;color:var(--navy);border-top:1px solid var(--line);padding-top:11px}
+.permissions-title span{font-size:15px;color:var(--muted);font-weight:normal}
+.permissions{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:7px;margin-top:10px}
+.perm-row{display:flex;align-items:center;gap:9px;background:#f7f9fc;border:1px solid #edf0f4;border-radius:9px;padding:7px 10px;cursor:pointer;min-width:0}
+.perm-check{position:absolute;opacity:0;width:1px;height:1px}.mark{width:23px;height:23px;flex:0 0 23px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e8f7ee;color:var(--green);font-family:Arial,sans-serif;font-weight:bold}
+.perm-check:checked+.mark:before{content:"✓"}.perm-check:not(:checked)+.mark{background:#ffeded;color:var(--red)}.perm-check:not(:checked)+.mark:before{content:"✕"}
+.perm-row:has(.perm-check:not(:checked)){color:#8b3333;background:#fffafa}
+.add-perm{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}.add-perm input{flex:1;min-width:170px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.field label{display:block;color:var(--muted);font-size:16px;margin-bottom:3px}
+.form-title{font-size:22px;color:var(--navy);font-weight:bold;margin-bottom:10px}
+.notice{background:#fffcf5;border:1px solid #f2e3c5;border-radius:10px;padding:10px 12px;color:#725b2d;font-size:16px;margin-bottom:14px}
+.bottom-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px;align-items:center}#saveMsg{font-size:15px;color:var(--green)}
+.empty{text-align:center;color:var(--muted);background:#fff;padding:24px;border-radius:12px;display:none}
+@media(max-width:520px){h1{font-size:26px}.user-card{padding:12px}.user-top{align-items:flex-start}.permissions{grid-template-columns:1fr}.summary{gap:5px}.summary div{padding:7px 3px}}
+@media print{.toolbar,.notice,.actions,.add-perm,.bottom-actions,.panel{display:none!important}body{background:#fff}header{background:#fff!important;color:#000;border-bottom:2px solid #999}header p{color:#444}.user-card{break-inside:avoid;box-shadow:none}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>إدارة المستخدمين والصلاحيات</h1><p>إنشاء مستخدمين جدد وإضافة الصلاحيات وتفعيلها أو إغلاقها</p></div></header>
+<main class="wrap">
+<div class="summary">
+ <div><b id="userCount">0</b><span>إجمالي المستخدمين</span></div>
+ <div><b id="enabledCount">0</b><span>صلاحيات مفعّلة</span></div>
+ <div><b id="disabledCount">0</b><span>صلاحيات مغلقة</span></div>
+</div>
+<div class="notice">التعديلات تُحفظ في هذا المتصفح والجهاز فقط. هذه الصفحة لا تكتب تلقائيًا إلى GitHub؛ لمزامنة البيانات بين الأجهزة يلزم إعداد خادم أو GitHub API آمن.</div>
+
+<section class="panel">
+ <div class="form-title">＋ إنشاء مستخدم جديد</div>
+ <div class="form-grid">
+  <div class="field"><label for="newName">الاسم الكامل</label><input id="newName" placeholder="اسم المستخدم"></div>
+  <div class="field"><label for="newUsername">اسم المستخدم</label><input id="newUsername" dir="ltr" placeholder="اسم الدخول"></div>
+  <div class="field"><label for="newPassword">كلمة المرور</label><input id="newPassword" dir="ltr" type="password" placeholder="كلمة المرور"></div>
+  <div class="field"><label for="newWork">العمل / الوظيفة</label><input id="newWork" placeholder="مثال: مدير النظام"></div>
+  <div class="field"><label for="newState">حالة الحساب</label><select id="newState"><option value="open">✓ مفتوح من قبل المدير</option><option value="closed">✕ مغلق من قبل المدير</option></select></div>
+ </div>
+ <div class="actions"><button onclick="createUser()">إنشاء المستخدم</button></div>
+</section>
+
+<div class="toolbar"><input id="search" type="search" placeholder="ابحث باسم المستخدم أو الاسم أو العمل..." oninput="render()"><button class="secondary" onclick="saveChanges()">حفظ التعديلات</button></div>
+<section id="users"></section><div class="empty" id="empty">لا توجد نتائج مطابقة للبحث.</div>
+<div class="bottom-actions">
+ <button onclick="saveChanges()">حفظ التعديلات</button>
+ <button class="secondary" onclick="exportData()">تنزيل نسخة JSON</button>
+ <button class="secondary" onclick="exportTxt()">تنزيل ملف TXT</button>
+ <button class="secondary" onclick="window.print()">طباعة</button>
+ <button class="danger" onclick="resetChanges()">استعادة البيانات الأصلية</button>
+ <span id="saveMsg"></span>
+</div>
+</main>
+<script>
+const originalUsers=[{"username": "770428514", "password": "8514", "state": "open", "work": "مدير النظام", "name": "عمر أحمد محمد حسين المصطرف", "permissions": [{"name": "تفاصيل الإحصائية", "allowed": true}, {"name": "عرض الإحصائية الجاهزة", "allowed": true}, {"name": "تنزيل", "allowed": true}, {"name": "تنزيل Excel", "allowed": true}, {"name": "تعديل التهيئة والأرقام", "allowed": true}, {"name": "تعديل الإنجاز والحالات", "allowed": true}, {"name": "نسخ ملخص الشهر كنص", "allowed": true}, {"name": "الترحيل", "allowed": true}, {"name": "إدخال الإنجاز", "allowed": true}, {"name": "إدخال الوارد", "allowed": true}, {"name": "إدخال المنتهي", "allowed": true}, {"name": "المعروضة من سابق", "allowed": true}, {"name": "أخرى", "allowed": true}, {"name": "حالات القضية المنتهية", "allowed": true}, {"name": "التهيئة", "allowed": true}, {"name": "الكاملة", "allowed": true}, {"name": "التقرير", "allowed": true}]}, {"username": "771807836", "password": "7836", "state": "open", "work": "مدير النظام", "name": "صدام علي علي الحنظلي", "permissions": [{"name": "تفاصيل الإحصائية", "allowed": true}, {"name": "عرض الإحصائية الجاهزة", "allowed": true}, {"name": "تنزيل", "allowed": true}, {"name": "تنزيل Excel", "allowed": true}, {"name": "تعديل التهيئة والأرقام", "allowed": true}, {"name": "تعديل الإنجاز والحالات", "allowed": true}, {"name": "نسخ ملخص الشهر كنص", "allowed": true}, {"name": "الترحيل", "allowed": true}, {"name": "إدخال الإنجاز", "allowed": true}, {"name": "إدخال الوارد", "allowed": true}, {"name": "إدخال المنتهي", "allowed": true}, {"name": "المعروضة من سابق", "allowed": true}, {"name": "أخرى", "allowed": true}, {"name": "حالات القضية المنتهية", "allowed": true}, {"name": "التهيئة", "allowed": true}, {"name": "الكاملة", "allowed": true}, {"name": "التقرير", "allowed": true}]}, {"username": "‏‪ 771107938‬‏", "password": "7938", "state": "open", "work": "مدير النظام", "name": "عمر أحمد محمد حسين المصطرف", "permissions": [{"name": "تفاصيل الإحصائية", "allowed": true}, {"name": "عرض الإحصائية الجاهزة", "allowed": true}, {"name": "تنزيل", "allowed": true}, {"name": "تنزيل Excel", "allowed": true}, {"name": "تعديل التهيئة والأرقام", "allowed": true}, {"name": "تعديل الإنجاز والحالات", "allowed": true}, {"name": "نسخ ملخص الشهر كنص", "allowed": true}, {"name": "الترحيل", "allowed": true}, {"name": "إدخال الإنجاز", "allowed": true}, {"name": "إدخال الوارد", "allowed": true}, {"name": "إدخال المنتهي", "allowed": true}, {"name": "المعروضة من سابق", "allowed": true}, {"name": "أخرى", "allowed": true}, {"name": "حالات القضية المنتهية", "allowed": true}, {"name": "التهيئة", "allowed": true}, {"name": "الكاملة", "allowed": true}, {"name": "التقرير", "allowed": true}]}];
+let users=JSON.parse(JSON.stringify(originalUsers));
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=$('search').value.trim().toLowerCase();
+ const filtered=users.map((u,i)=>({...u,_i:i})).filter(u=>[u.username,u.name,u.work].join(' ').toLowerCase().includes(q));
+ $('userCount').textContent=users.length;
+ let yes=0,no=0;users.forEach(u=>u.permissions.forEach(p=>p.allowed?yes++:no++));
+ $('enabledCount').textContent=yes;$('disabledCount').textContent=no;
+ $('users').innerHTML=filtered.map(u=>`
+ <article class="user-card" data-index="${u._i}">
+  <div class="user-top"><div><span class="user-index">المستخدم ${u._i+1}</span><h2>${esc(u.name||'—')}</h2></div>
+   <span class="state-badge ${u.state==='open'?'open':'closed'}">${u.state==='open'?'مفتوح':'مغلق'}</span></div>
+  <div class="info-grid">
+   <div><label>اسم المستخدم</label><strong dir="ltr">${esc(u.username)}</strong></div>
+   <div><label>كلمة المرور</label><strong dir="ltr">${esc(u.password)}</strong></div>
+   <div><label>العمل</label><strong>${esc(u.work||'—')}</strong></div>
+  </div>
+  <div class="edit-line"><span class="field-label">حالة الحساب</span>
+   <select class="state-select" onchange="setState(${u._i},this.value)">
+    <option value="open" ${u.state==='open'?'selected':''}>✓ مفتوح من قبل المدير</option>
+    <option value="closed" ${u.state==='closed'?'selected':''}>✕ مغلق من قبل المدير</option>
+   </select></div>
+  <div class="permissions-title">الإذن والصلاحيات <span>${u.permissions.length} صلاحية</span></div>
+  <div class="permissions">${u.permissions.map((p,j)=>`
+   <label class="perm-row"><input class="perm-check" type="checkbox" ${p.allowed?'checked':''} onchange="setPermission(${u._i},${j},this.checked)">
+    <span class="mark"></span><span>${esc(p.name)}</span>
+    <button type="button" class="danger" style="margin-right:auto;padding:1px 8px;font-size:15px" onclick="removePermission(${u._i},${j})" title="حذف الصلاحية">حذف</button>
+   </label>`).join('') || '<span class="field-label">لا توجد صلاحيات بعد.</span>'}</div>
+  <div class="add-perm"><input id="perm-${u._i}" placeholder="اكتب اسم الصلاحية الجديدة"><button onclick="addPermission(${u._i})">＋ إضافة صلاحية</button>
+   <button class="secondary" onclick="setAll(${u._i},true)">تفعيل الكل</button><button class="secondary" onclick="setAll(${u._i},false)">إغلاق الكل</button></div>
+  <div class="actions"><button class="danger" onclick="deleteUser(${u._i})">حذف المستخدم</button></div>
+ </article>`).join('');
+ $('empty').style.display=filtered.length?'none':'block';
+}
+function setState(i,v){users[i].state=v;render();}
+function setPermission(i,j,v){users[i].permissions[j].allowed=v;render();}
+function setAll(i,v){users[i].permissions.forEach(p=>p.allowed=v);render();}
+function addPermission(i){
+ const input=$('perm-'+i), name=input.value.trim();if(!name){alert('اكتب اسم الصلاحية أولاً.');return;}
+ if(users[i].permissions.some(p=>p.name===name)){alert('هذه الصلاحية موجودة بالفعل لهذا المستخدم.');return;}
+ users[i].permissions.push({name,allowed:true});render();
+}
+function removePermission(i,j){if(!confirm('هل تريد حذف هذه الصلاحية من المستخدم؟'))return;users[i].permissions.splice(j,1);render();}
+function createUser(){
+ const name=$('newName').value.trim(),username=$('newUsername').value.trim(),password=$('newPassword').value,work=$('newWork').value.trim(),state=$('newState').value;
+ if(!name||!username||!password){alert('يرجى إدخال الاسم واسم المستخدم وكلمة المرور.');return;}
+ if(users.some(u=>u.username===username)){alert('اسم المستخدم موجود بالفعل، اختر اسمًا آخر.');return;}
+ users.push({name,username,password,work,state,permissions:[]});
+ ['newName','newUsername','newPassword','newWork'].forEach(id=>$(id).value='');$('newState').value='open';render();saveChanges();
+}
+function saveChanges(){
+ try{localStorage.setItem('court_permissions_data_v2',JSON.stringify(users));$('saveMsg').textContent='تم حفظ التعديلات على هذا الجهاز ✓';}
+ catch(e){$('saveMsg').textContent='تعذر الحفظ في هذا المتصفح.';}
+}
+function resetChanges(){
+ if(!confirm('سيتم حذف التعديلات المحلية واستعادة بيانات الملف الأصلية. هل تريد المتابعة؟'))return;
+ users=JSON.parse(JSON.stringify(originalUsers));localStorage.removeItem('court_permissions_data_v2');render();$('saveMsg').textContent='تمت استعادة البيانات الأصلية.';
+}
+function download(filename,content,type){
+ const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+function exportData(){download('بيانات_الصلاحيات.json',JSON.stringify(users,null,2),'application/json;charset=utf-8');}
+function exportTxt(){
+ const lines=[];
+ users.forEach((u,i)=>{
+  lines.push('اسم المستخدم : '+u.username,'كلمة المرور : '+u.password,'الحالة : '+(u.state==='open'?'مفتوح من قبل المدير':'مغلق من قبل المدير'),'العمل : '+u.work,'الاسم : '+u.name,'الإذن والصلاحيات :');
+  u.permissions.forEach(p=>lines.push((p.allowed?'مسموح : ':'مغلق : ')+p.name));
+  if(i<users.length-1)lines.push('....................................................................');
+ });
+ download('الصلاحيات_المحدثة.txt','\uFEFF'+lines.join('\n'),'text/plain;charset=utf-8');
+}
+try{const saved=localStorage.getItem('court_permissions_data_v2');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))users=parsed;}}catch(e){}
+render();
+</script></body></html>
